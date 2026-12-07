@@ -5,8 +5,8 @@
 user 答完的題當場刪除，內容依性質搬進 `DECISIONS.md` 或 `docs/troubleshooting.md`。
 user 答得不清楚時，刪掉原題，把未決的問題點寫成新的問題。
 
-總是使用 AskUserQuestion 問，不要用純文字。
+每一題都先寫在本檔，再用內建問答工具問，不要用純文字；沒有這類工具時在回報端上來。user 沒答的題留著，下次開工再問。
 
-規則見規則檔〈提問機制〉。
+寫法與結案規則見 `docs/procedures/questions.md`。
 
 ---
