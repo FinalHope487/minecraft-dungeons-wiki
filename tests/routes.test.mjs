@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadCatalog } from '../tools/catalog.mjs';
+import { expectedEnchantmentDescription } from '../tools/enchantment-description-format.mjs';
+import { validEnchantmentDescriptionFormat } from '../tools/catalog-validation.mjs';
 import { entryHash, listEntries, resolveRoute } from '../src/routes.mjs';
 import { getInventoryEmptySlotCount, resolveInventoryColumnCount } from '../src/inventory-grid.mjs';
 
@@ -141,7 +143,12 @@ test('完整附魔名錄有唯一條目、雙語 Wiki 描述、分類與來源',
     assert.equal(entry.icon, expected.icon, `${expected.id} icon`);
     assert.equal(entry.implemented, expected.implemented, `${expected.id} implementation`);
     assert.equal(entry.seasonal, expected.seasonal, `${expected.id} seasonal flag`);
-    assert.deepEqual(entry.description, expected.description, `${expected.id} Wiki description`);
+    for (const language of ['zh-Hant', 'en']) {
+      assert.equal(entry.description[language], expectedEnchantmentDescription(expected.id, language, expected.description[language]), `${expected.id} formatted ${language}`);
+      assert.ok(validEnchantmentDescriptionFormat(language, entry.description[language]), expected.id);
+    }
+    assert.equal(entry.presentation.wikiOriginals.find(row => row.key === 'description')?.value, expected.description.en, expected.id + ' literal Wiki original');
+    assert.deepEqual(entry.presentation.formattedDescription, entry.description);
     assert.deepEqual(entry.facts.map(({ label, value }) => ({ label, value })), expected.facts, `${expected.id} applicability and classification`);
     assert.deepEqual(entry.sources.map(({ label, url }) => ({ label, url })), expected.sources, `${expected.id} source pages`);
     assert.equal(entry.tone, 'violet', `${expected.id} enchantment tone`);

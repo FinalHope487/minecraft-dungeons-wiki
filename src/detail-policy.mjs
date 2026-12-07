@@ -62,7 +62,7 @@ function deriveEffects(entry) {
   };
 }
 
-export function deriveDetailPresentation(entry, entries) {
+export function deriveDetailPresentation(entry, entries, originalDescription = entry?.description) {
   if (!entry || !Array.isArray(entry.facts) || !Array.isArray(entry.links)) {
     throw new TypeError('詳情呈現政策需要完整條目資料。');
   }
@@ -77,12 +77,12 @@ export function deriveDetailPresentation(entry, entries) {
   });
   const descriptionIsSource = entry.descriptionStatus === 'source';
   const wikiOriginals = descriptionIsSource
-    ? [{ key: 'description', value: entry.description.en }]
+    ? [{ key: 'description', value: originalDescription.en }]
     : [];
   for (const fact of effectFacts) {
     const side = fact.semanticKey === 'player_effect' ? 'player' : 'mob';
     const availability = entry.enchantmentEffectProfile?.[`${side}Availability`];
-    if (hasSupportingSource(fact) && availability !== 'unavailable' && fact.value.en !== entry.description.en) {
+    if (hasSupportingSource(fact) && availability !== 'unavailable' && fact.value.en !== originalDescription.en) {
       wikiOriginals.push({ key: fact.semanticKey, value: fact.value.en, wikiStatus: fact.wikiStatus });
     }
   }
@@ -93,6 +93,17 @@ export function deriveDetailPresentation(entry, entries) {
     ...hiddenEffectFacts,
   ]);
   const description = entry.category !== 'enchantments' && descriptionIsSource ? entry.description : null;
+  // Editorial formatting is separate from the literal source and from fact claims.
+  const formattedDescription = entry.category === 'enchantments' && descriptionIsSource ? entry.description : null;
+  for (const effect of effects) {
+    const displayValue = Object.fromEntries(['zh-Hant', 'en'].map(language => [
+      language, formattedDescription && effect.fact.value[language] === originalDescription[language]
+        ? formattedDescription[language] : effect.fact.value[language],
+    ]));
+    if (displayValue.en !== effect.fact.value.en || displayValue['zh-Hant'] !== effect.fact.value['zh-Hant']) {
+      effect.displayValue = displayValue;
+    }
+  }
   const hasMoreInfo = moreInfoFacts.length > 0 || unresolvedRelations.length > 0
     || relationAssessment !== null || wikiOriginals.length > 0;
   const sections = [
@@ -101,7 +112,7 @@ export function deriveDetailPresentation(entry, entries) {
     ...(builtIn.traits.length ? [{ type: 'traits', items: builtIn.traits }] : []),
     ...(description ? [{ type: 'description', item: description }] : []),
     ...(builtIn.related.length ? [{ type: 'related', items: builtIn.related }] : []),
-    ...(hasMoreInfo ? [{ type: 'more_info', facts: moreInfoFacts, unresolvedRelations, relationAssessment, wikiOriginals }] : []),
+    ...(hasMoreInfo ? [{ type: 'more_info', facts: moreInfoFacts, unresolvedRelations, relationAssessment, wikiOriginals, formattedDescription }] : []),
     ...(entry.sources.length ? [{ type: 'sources', items: entry.sources }] : []),
   ];
 
@@ -114,6 +125,7 @@ export function deriveDetailPresentation(entry, entries) {
     unresolvedRelations,
     relationAssessment,
     wikiOriginals,
+    formattedDescription,
     description,
     sections,
   };

@@ -8,6 +8,7 @@
     "preview": "node tools/serve.mjs dist",
     "test": "node --test",
     "build": "node tools/build.mjs",
+    "catalog:audit": "node tools/audit-catalog.mjs",
     "icons:sync": "node tools/sync-wiki-icons.mjs",
     "icons:sync:dry-run": "node tools/sync-wiki-icons.mjs --dry-run"
   }

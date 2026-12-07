@@ -1,7 +1,13 @@
+export function validIconFile(asset) {
+  if (typeof asset?.file !== 'string' || !/^[^/\\?#%:\x00-\x1f\x7f]+\.(png|webp)$/i.test(asset.file)
+    || asset.file.trim() !== asset.file) return false;
+  return /\.png$/i.test(asset.file) || ['equipment', 'artifact', 'consumable'].includes(asset.kind);
+}
+
 export function iconAssetUrl(id, registry) {
   const asset = registry?.[id];
-  if (!asset || typeof asset.file !== 'string' || !/^[^/\\]+\.png$/i.test(asset.file)) {
-    throw new Error(`圖標登錄缺少安全的 PNG 檔案映射：${id}`);
+  if (!validIconFile(asset)) {
+    throw new Error(`圖標登錄缺少安全且符合用途的檔案映射：${id}`);
   }
   return new URL(`../assets/${asset.file}`, import.meta.url);
 }

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { loadCatalog, validateCatalog, writeCatalogArtifacts } from '../tools/catalog.mjs';
 import { createFileAppSource } from '../tools/file-app.mjs';
+import { validIconFile } from '../src/icon-assets.mjs';
 
 const catalogPath = new URL('../content/catalog.sqlite', import.meta.url);
 
@@ -108,10 +109,12 @@ test('SQL 資料變更同步到 JSON 與 file:// bundle', async () => {
     try {
       database.prepare(`UPDATE enchantment_effect_profiles SET effect_relation='different' WHERE entry_id=?`).run('freezing');
       database.prepare(`UPDATE enchantment_effect_profiles SET player_availability='unavailable' WHERE entry_id=?`).run('freezing');
-      const iconRow = database.prepare('SELECT id, file FROM icon_assets ORDER BY id LIMIT 1').get();
+      const iconRow = database.prepare('SELECT id, file, kind FROM icon_assets ORDER BY id LIMIT 1').get();
       const registeredFiles = new Set(database.prepare('SELECT file FROM icon_assets').all().map(({ file }) => file));
-      const availableFile = (await readdir(new URL('../assets/', import.meta.url))).find((file) => !registeredFiles.has(file));
-      assert.ok(availableFile, 'test needs an unregistered but existing UI asset');
+      const availableFile = (await readdir(new URL('../assets/', import.meta.url), { withFileTypes: true }))
+        .find((asset) => asset.isFile() && !registeredFiles.has(asset.name)
+          && validIconFile({ file: asset.name, kind: iconRow.kind }))?.name;
+      assert.ok(availableFile, 'test needs an unregistered existing asset valid for the original icon kind');
       database.prepare('UPDATE icon_assets SET file=? WHERE id=?').run(availableFile, iconRow.id);
       iconId = iconRow.id;
       updatedIconFile = availableFile;

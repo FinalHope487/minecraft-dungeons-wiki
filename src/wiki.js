@@ -162,7 +162,7 @@ function renderDetailsContent(entry, layout) {
         const line = node('p', sameEffect ? 'effect-note' : 'enchantment-effect');
         const label = sameEffect ? ui.mobNote : effect.side === 'player' ? ui.playerEffect : ui.mobEffect;
         line.append(node('strong', 'effect-label', label), document.createTextNode(' '),
-          document.createTextNode(sameEffect ? ui.sameMobEffect : message(effect.fact.value)));
+          document.createTextNode(sameEffect ? ui.sameMobEffect : message(effect.displayValue ?? effect.fact.value)));
         if (effect.availabilityUnconfirmed) line.append(document.createTextNode(' '),
           node('small', 'effect-verification', ui.availabilityUnconfirmed));
         if (effect.wikiStatus === 'verify') line.append(document.createTextNode(' '),
@@ -236,6 +236,12 @@ function renderDetailsContent(entry, layout) {
           : ui.effectRelationDifferentAssessment;
         assessment.append(node('p', 'effect-verification', text));
         moreContent.append(assessment);
+      }
+      if (section.formattedDescription) {
+        const formatted = node('section', 'assessment');
+        formatted.append(node('h3', 'assessment-title', ui.formattedDescription),
+          node('p', 'description', message(section.formattedDescription)));
+        moreContent.append(formatted);
       }
       const originals = section.wikiOriginals.filter(() => entry.category === 'enchantments' || lang === 'zh-Hant');
       if (originals.length) {
