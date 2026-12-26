@@ -17,6 +17,21 @@
 - 從 repo 根目錄以 Python 3 執行 `python tools/outline.py <檔案>`，可列出 Markdown 標題。
 - 每輪完成物品欄或詳情顯示變更後，透過 Codex with ChatGPT 請 GPT 對照 `docs/spec.md`、原版參考圖及本地建置產物，審查整體物品欄與顯示結構，記錄結果及未解差異。不得把靜態檢查描述成已驗證實際渲染。
 
+## 本機執行與新增內容
+
+需要 Node.js 22.13 以上。專案無 npm 相依套件；建置使用 Node 內建 SQLite API。
+
+```sh
+npm run dev
+npm test
+npm run build
+npm run preview
+```
+
+開發與建置預覽預設使用 `http://127.0.0.1:4173/`，一次啟動其中一個即可。要改埠可設定環境變數 `WIKI_PORT`。建置輸出是 `dist/`。
+
+編輯 `content/catalog.sqlite`（可用 [DB Browser for SQLite](https://sqlitebrowser.org/)），先讀 [SQLite 資料庫規範](specs/catalog-storage.md) 與 [內容契約](specs/content-contract.md)。新增資料後用 `npm run dev` 預覽或 `npm run build` 檢查；JSON 是建置產物，不要手動編輯。網站只在選取條目時讀取該條目的 JSON，離屏圖片由瀏覽器延遲載入。圖示、英文遊戲原文和來源狀態見 [素材與資料來源](sources.md)。
+
 ## 查找與收錄流程
 
 1. **先找整頁清單，再逐項查頁面。** 從 [`docs/sources.md`](sources.md) 的 Minecraft Wiki 彙整入口開始，按本輪範圍選武器、盔甲、神器、附魔或全部物品頁；在彙整頁核對清單與分類，之後打開每個條目的《Minecraft Dungeons》一代項目頁核對名稱、稀有度及英文描述。神器加入時新增獨立分類，設定 `group_key='equipment'`，讓神器同時出現在神器分類與「全部裝備」。不要用圖片 URL 代替項目頁，也不要混入《Dungeons II》資料。
@@ -31,6 +46,7 @@
 - 推之前只推綠的：先跑 `npm test` 與 `npm run build`。
 - 放行不含 `git push --force`／`--force-with-lease`，這兩個仍要先問 user。
 - 已部署的內容不能靠還原這段規則收回。
+- Pages 設定：GitHub repo 的 Settings → Pages → Build and deployment → Source 選 GitHub Actions，執行 [Wiki Pages workflow](../.github/workflows/pages.yml)。產物使用相對路徑；條目由網址雜湊定位，專案子路徑下可直接開啟及重新整理。網址以成功部署的 workflow 輸出為準。
 
 ## 工作慣例
 
